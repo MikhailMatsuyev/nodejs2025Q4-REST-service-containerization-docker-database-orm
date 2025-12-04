@@ -20,11 +20,11 @@ export class AlbumService {
     const album = await this.prisma.album.findUnique({
       where: { id },
     });
-    
+
     if (!album) {
       throw new NotFoundException('Album not found');
     }
-    
+
     return album;
   }
 
@@ -36,7 +36,7 @@ export class AlbumService {
         artistId: dto.artistId || null,
       },
     });
-    
+
     return album;
   }
 
@@ -44,11 +44,11 @@ export class AlbumService {
     const album = await this.prisma.album.findUnique({
       where: { id },
     });
-    
+
     if (!album) {
       throw new NotFoundException('Album not found');
     }
-    
+
     const updatedAlbum = await this.prisma.album.update({
       where: { id },
       data: {
@@ -57,7 +57,7 @@ export class AlbumService {
         artistId: dto.artistId || null,
       },
     });
-    
+
     return updatedAlbum;
   }
 
@@ -65,17 +65,17 @@ export class AlbumService {
     const album = await this.prisma.album.findUnique({
       where: { id },
     });
-    
+
     if (!album) {
       throw new NotFoundException('Album not found');
     }
-    
+
     // Каскадное удаление: обнулить albumId в треках
     await this.prisma.track.updateMany({
       where: { albumId: id },
       data: { albumId: null },
     });
-    
+
     await this.prisma.album.delete({
       where: { id },
     });

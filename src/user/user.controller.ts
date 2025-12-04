@@ -24,7 +24,9 @@ export class UserController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseUUIDPipe) id: string): Promise<IUserResponse> {
+  async findOne(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<IUserResponse> {
     return this.userService.findOne(id);
   }
 

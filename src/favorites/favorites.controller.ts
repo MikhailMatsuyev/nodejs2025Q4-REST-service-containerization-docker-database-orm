@@ -22,7 +22,9 @@ export class FavoritesController {
 
   @Post('artist/:id')
   @HttpCode(HttpStatus.CREATED)
-  async addArtist(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
+  async addArtist(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ message: string }> {
     await this.favoritesService.addArtist(id);
     return { message: 'Artist added to favorites' };
   }
@@ -35,7 +37,9 @@ export class FavoritesController {
 
   @Post('album/:id')
   @HttpCode(HttpStatus.CREATED)
-  async addAlbum(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
+  async addAlbum(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ message: string }> {
     await this.favoritesService.addAlbum(id);
     return { message: 'Album added to favorites' };
   }
@@ -48,7 +52,9 @@ export class FavoritesController {
 
   @Post('track/:id')
   @HttpCode(HttpStatus.CREATED)
-  async addTrack(@Param('id', ParseUUIDPipe) id: string): Promise<{ message: string }> {
+  async addTrack(
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<{ message: string }> {
     await this.favoritesService.addTrack(id);
     return { message: 'Track added to favorites' };
   }

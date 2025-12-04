@@ -20,11 +20,11 @@ export class TrackService {
     const track = await this.prisma.track.findUnique({
       where: { id },
     });
-    
+
     if (!track) {
       throw new NotFoundException('Track not found');
     }
-    
+
     return track;
   }
 
@@ -37,7 +37,7 @@ export class TrackService {
         albumId: dto.albumId || null,
       },
     });
-    
+
     return track;
   }
 
@@ -45,11 +45,11 @@ export class TrackService {
     const track = await this.prisma.track.findUnique({
       where: { id },
     });
-    
+
     if (!track) {
       throw new NotFoundException('Track not found');
     }
-    
+
     const updatedTrack = await this.prisma.track.update({
       where: { id },
       data: {
@@ -59,7 +59,7 @@ export class TrackService {
         albumId: dto.albumId || null,
       },
     });
-    
+
     return updatedTrack;
   }
 
@@ -67,11 +67,11 @@ export class TrackService {
     const track = await this.prisma.track.findUnique({
       where: { id },
     });
-    
+
     if (!track) {
       throw new NotFoundException('Track not found');
     }
-    
+
     await this.prisma.track.delete({
       where: { id },
     });

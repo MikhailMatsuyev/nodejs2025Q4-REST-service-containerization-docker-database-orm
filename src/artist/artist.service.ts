@@ -20,11 +20,11 @@ export class ArtistService {
     const artist = await this.prisma.artist.findUnique({
       where: { id },
     });
-    
+
     if (!artist) {
       throw new NotFoundException('Artist not found');
     }
-    
+
     return artist;
   }
 
@@ -35,7 +35,7 @@ export class ArtistService {
         grammy: dto.grammy,
       },
     });
-    
+
     return artist;
   }
 
@@ -43,11 +43,11 @@ export class ArtistService {
     const artist = await this.prisma.artist.findUnique({
       where: { id },
     });
-    
+
     if (!artist) {
       throw new NotFoundException('Artist not found');
     }
-    
+
     const updatedArtist = await this.prisma.artist.update({
       where: { id },
       data: {
@@ -55,7 +55,7 @@ export class ArtistService {
         grammy: dto.grammy,
       },
     });
-    
+
     return updatedArtist;
   }
 
@@ -63,22 +63,22 @@ export class ArtistService {
     const artist = await this.prisma.artist.findUnique({
       where: { id },
     });
-    
+
     if (!artist) {
       throw new NotFoundException('Artist not found');
     }
-    
+
     // Каскадное удаление: обнулить artistId в альбомах и треках
     await this.prisma.album.updateMany({
       where: { artistId: id },
       data: { artistId: null },
     });
-    
+
     await this.prisma.track.updateMany({
       where: { artistId: id },
       data: { artistId: null },
     });
-    
+
     await this.prisma.artist.delete({
       where: { id },
     });

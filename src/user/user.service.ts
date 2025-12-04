@@ -24,11 +24,11 @@ export class UserService {
     const user = await this.prisma.user.findUnique({
       where: { id },
     });
-    
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    
+
     return this.excludePassword(user);
   }
 
@@ -39,7 +39,7 @@ export class UserService {
         password: dto.password,
       },
     });
-    
+
     return this.excludePassword(user);
   }
 
@@ -47,15 +47,15 @@ export class UserService {
     const user = await this.prisma.user.findUnique({
       where: { id },
     });
-    
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    
+
     if (user.password !== dto.oldPassword) {
       throw new ForbiddenException('Old password is incorrect');
     }
-    
+
     const updatedUser = await this.prisma.user.update({
       where: { id },
       data: {
@@ -65,7 +65,7 @@ export class UserService {
         },
       },
     });
-    
+
     return this.excludePassword(updatedUser);
   }
 
@@ -73,11 +73,11 @@ export class UserService {
     const user = await this.prisma.user.findUnique({
       where: { id },
     });
-    
+
     if (!user) {
       throw new NotFoundException('User not found');
     }
-    
+
     await this.prisma.user.delete({
       where: { id },
     });

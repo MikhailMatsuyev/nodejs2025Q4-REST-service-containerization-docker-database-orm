@@ -7,12 +7,12 @@ import { AlbumModule } from './album/album.module';
 import { TrackModule } from './track/track.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { PrismaModule } from './prisma/prisma.module';
-import {ConfigModule} from "@nestjs/config";
+import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
-      ConfigModule.forRoot({
-          isGlobal: true,
+    ConfigModule.forRoot({
+      isGlobal: true,
     }),
     PrismaModule,
     UserModule,
