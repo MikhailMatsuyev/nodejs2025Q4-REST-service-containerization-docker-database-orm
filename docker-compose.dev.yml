@@ -1,0 +1,71 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: home-library-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-home_library}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    networks:
+      - home-library-network-dev
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-home_library}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+    container_name: home-library-app-dev
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      PORT: ${PORT:-4000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@postgres:5432/${POSTGRES_DB:-home_library}?schema=public
+    ports:
+      - "${PORT:-4000}:4000"
+    networks:
+      - home-library-network-dev
+    volumes:
+      # Mount source code for hot reload
+      - ./src:/app/src:delegated
+      - ./prisma:/app/prisma:delegated
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./tsconfig.build.json:/app/tsconfig.build.json:ro
+      - ./nest-cli.json:/app/nest-cli.json:ro
+      # Prevent node_modules from being overwritten
+      - /app/node_modules
+      # REMOVED: /app/dist - let NestJS manage it
+    command: >
+      sh -c "
+        echo '🔄 Development mode with hot reload' &&
+        npx prisma generate &&
+        npx prisma migrate deploy &&
+        echo '🚀 Starting application in watch mode...' &&
+        npm run start:dev
+      "
+
+networks:
+  home-library-network-dev:
+    driver: bridge
+    name: home-library-network-dev
+
+volumes:
+  postgres_data_dev:
+    name: home-library-postgres-data-dev
