@@ -1,0 +1,104 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  login     String   @unique
+  password  String
+  version   Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Artist {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  grammy    Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  albums           Album[]
+  tracks           Track[]
+  favoriteArtists  FavoriteArtist[]
+
+  @@map("artists")
+}
+
+model Album {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  year      Int
+  artistId  String?  @map("artist_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  artist         Artist?         @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  tracks         Track[]
+  favoriteAlbums FavoriteAlbum[]
+
+  @@map("albums")
+}
+
+model Track {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  duration  Int
+  artistId  String?  @map("artist_id") @db.Uuid
+  albumId   String?  @map("album_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  artist         Artist?         @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  album          Album?          @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  favoriteTracks FavoriteTrack[]
+
+  @@map("tracks")
+}
+
+// Favorites models (separate tables for many-to-many)
+model FavoriteArtist {
+  id        String   @id @default(uuid()) @db.Uuid
+  artistId  String   @map("artist_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  artist Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([artistId])
+  @@map("favorite_artists")
+}
+
+model FavoriteAlbum {
+  id        String   @id @default(uuid()) @db.Uuid
+  albumId   String   @map("album_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  album Album @relation(fields: [albumId], references: [id], onDelete: Cascade)
+
+  @@unique([albumId])
+  @@map("favorite_albums")
+}
+
+model FavoriteTrack {
+  id        String   @id @default(uuid()) @db.Uuid
+  trackId   String   @map("track_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+
+  track Track @relation(fields: [trackId], references: [id], onDelete: Cascade)
+
+  @@unique([trackId])
+  @@map("favorite_tracks")
+}
