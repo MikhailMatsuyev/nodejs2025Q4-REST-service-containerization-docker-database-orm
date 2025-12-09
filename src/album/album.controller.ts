@@ -14,6 +14,7 @@ import { AlbumService } from './album.service';
 import { CreateAlbumDto, UpdateAlbumDto } from './dto/album.dto';
 import { IAlbum } from './interfaces/album.interface';
 
+
 @Controller('album')
 export class AlbumController {
   constructor(private readonly albumService: AlbumService) {}
