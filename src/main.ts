@@ -5,10 +5,24 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import * as yaml from 'js-yaml';
 import { AppModule } from './app.module';
+import { LoggingService } from './common/logging/logging.service';
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
 
+  // Получаем LoggingService из контейнера DI
+  const loggingService = app.get(LoggingService);
+  
+  // Используем наш custom logger
+  app.useLogger(loggingService);
+
+  // ✅ Используем один универсальный фильтр для всех ошибок
+  app.useGlobalFilters(new GlobalExceptionFilter(loggingService));
+
+  // Валидация
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -17,11 +31,23 @@ async function bootstrap() {
     }),
   );
 
+  // Swagger документация
   const openApiPath = join(process.cwd(), 'doc', 'api.yaml');
   const openApiFile = readFileSync(openApiPath, 'utf8');
   const document = yaml.load(openApiFile) as OpenAPIObject;
   SwaggerModule.setup('doc', app, document);
 
-  await app.listen(process.env.PORT || 4000);
+  const port = process.env.PORT || 4000;
+  await app.listen(port);
+
+  loggingService.log(
+    `Application is running on: http://localhost:${port}`,
+    'Bootstrap',
+  );
+  loggingService.log(
+    `Swagger documentation available at: http://localhost:${port}/doc`,
+    'Bootstrap',
+  );
 }
+
 bootstrap();
