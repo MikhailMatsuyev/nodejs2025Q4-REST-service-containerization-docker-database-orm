@@ -10,25 +10,52 @@ import { PrismaService } from '../prisma/prisma.service';
 export class FavoritesService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly artistSelectFields = {
+    id: true,
+    name: true,
+    grammy: true,
+  };
+
+  private readonly albumSelectFields = {
+    id: true,
+    name: true,
+    year: true,
+    artistId: true,
+  };
+
+  private readonly trackSelectFields = {
+    id: true,
+    name: true,
+    artistId: true,
+    albumId: true,
+    duration: true,
+  };
+
   async findAll(): Promise<IFavoritesResponse> {
     // Получить всех избранных артистов
     const favoriteArtists = await this.prisma.favoriteArtist.findMany({
       include: {
-        artist: true,
+        artist: {
+          select: this.artistSelectFields,
+        },
       },
     });
 
     // Получить все избранные альбомы
     const favoriteAlbums = await this.prisma.favoriteAlbum.findMany({
       include: {
-        album: true,
+        album: {
+          select: this.albumSelectFields,
+        },
       },
     });
 
     // Получить все избранные треки
     const favoriteTracks = await this.prisma.favoriteTrack.findMany({
       include: {
-        track: true,
+        track: {
+          select: this.trackSelectFields,
+        },
       },
     });
 
