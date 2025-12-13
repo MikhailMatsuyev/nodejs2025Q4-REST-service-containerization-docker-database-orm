@@ -8,6 +8,4 @@ import { PrismaModule } from '../prisma/prisma.module';
   controllers: [AlbumController],
   providers: [AlbumService],
 })
-export class AlbumModule {
-
-}
+export class AlbumModule {}

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
@@ -11,6 +11,8 @@ import { TrackModule } from './track/track.module';
 import { FavoritesModule } from './favorites/favorites.module';
 import { LoggingModule } from './common/logging/logging.module';
 import { LoggingInterceptor } from './common/logging/logging.interceptor';
+import { AuthModule } from './auth/auth.module';
+import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 
 @Module({
   imports: [
@@ -19,6 +21,7 @@ import { LoggingInterceptor } from './common/logging/logging.interceptor';
     }),
     PrismaModule,
     LoggingModule,
+    AuthModule,
     UserModule,
     ArtistModule,
     AlbumModule,
@@ -33,8 +36,11 @@ import { LoggingInterceptor } from './common/logging/logging.interceptor';
       provide: APP_INTERCEPTOR,
       useClass: LoggingInterceptor,
     },
-    // ✅ Exception Filters теперь регистрируются в main.ts
-    // для лучшего контроля порядка выполнения
+    // Глобальная защита роутов JWT
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
   ],
 })
 export class AppModule {}

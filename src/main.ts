@@ -15,7 +15,29 @@ async function bootstrap() {
 
   // Получаем LoggingService из контейнера DI
   const loggingService = app.get(LoggingService);
-  
+
+  // Обработка uncaughtException
+  process.on('uncaughtException', (error: Error) => {
+    loggingService.error(
+      `Uncaught Exception: ${error.message}`,
+      error.stack,
+      'UncaughtException',
+    );
+    // Даем время записать лог перед завершением
+    setTimeout(() => process.exit(1), 1000);
+  });
+
+  // Обработка unhandledRejection
+  process.on('unhandledRejection', (reason: unknown) => {
+    const message = reason instanceof Error ? reason.message : String(reason);
+    const stack = reason instanceof Error ? reason.stack : undefined;
+    loggingService.error(
+      `Unhandled Rejection: ${message}`,
+      stack,
+      'UnhandledRejection',
+    );
+  });
+
   // Используем наш custom logger
   app.useLogger(loggingService);
 

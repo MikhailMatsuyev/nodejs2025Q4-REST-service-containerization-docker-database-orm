@@ -7,8 +7,17 @@ import { PrismaService } from '../prisma/prisma.service';
 export class TrackService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly selectFields = {
+    id: true,
+    name: true,
+    artistId: true,
+    albumId: true,
+    duration: true,
+  };
+
   async findAll(): Promise<ITrack[]> {
     const tracks = await this.prisma.track.findMany({
+      select: this.selectFields,
       orderBy: {
         createdAt: 'desc',
       },
@@ -19,6 +28,7 @@ export class TrackService {
   async findOne(id: string): Promise<ITrack> {
     const track = await this.prisma.track.findUnique({
       where: { id },
+      select: this.selectFields,
     });
 
     if (!track) {
@@ -36,6 +46,7 @@ export class TrackService {
         artistId: dto.artistId || null,
         albumId: dto.albumId || null,
       },
+      select: this.selectFields,
     });
 
     return track;
@@ -58,6 +69,7 @@ export class TrackService {
         artistId: dto.artistId || null,
         albumId: dto.albumId || null,
       },
+      select: this.selectFields,
     });
 
     return updatedTrack;

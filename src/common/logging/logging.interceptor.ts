@@ -32,7 +32,6 @@ export class LoggingInterceptor implements NestInterceptor {
           this.loggingService.logResponse(method, url, statusCode, duration);
         },
         error: (error) => {
-          const response = context.switchToHttp().getResponse();
           const statusCode = error.status || 500;
           const duration = Date.now() - startTime;
 

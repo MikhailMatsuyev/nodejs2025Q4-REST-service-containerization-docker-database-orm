@@ -7,8 +7,16 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AlbumService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private readonly selectFields = {
+    id: true,
+    name: true,
+    year: true,
+    artistId: true,
+  };
+
   async findAll(): Promise<IAlbum[]> {
     const albums = await this.prisma.album.findMany({
+      select: this.selectFields,
       orderBy: {
         createdAt: 'desc',
       },
@@ -19,6 +27,7 @@ export class AlbumService {
   async findOne(id: string): Promise<IAlbum> {
     const album = await this.prisma.album.findUnique({
       where: { id },
+      select: this.selectFields,
     });
 
     if (!album) {
@@ -35,6 +44,7 @@ export class AlbumService {
         year: dto.year,
         artistId: dto.artistId || null,
       },
+      select: this.selectFields,
     });
 
     return album;
@@ -56,6 +66,7 @@ export class AlbumService {
         year: dto.year,
         artistId: dto.artistId || null,
       },
+      select: this.selectFields,
     });
 
     return updatedAlbum;
