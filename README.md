@@ -70,11 +70,6 @@ Tests:       27 passed, 27 total
 docker compose -f docker-compose.dev.yml exec app npm run lint
 ```
 
-### Run all tests
-```bash
-docker compose -f docker-compose.dev.yml exec app npm test
-```
-
 ## 📚 API Endpoints
 
 ### Authentication
