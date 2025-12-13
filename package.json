@@ -29,7 +29,7 @@
     "docker:logs": "docker-compose logs -f",
     "docker:dev:hotreload": "bash scripts/docker-dev.sh",
     "docker:dev:hotreload:logs": "docker-compose -f docker-compose.dev.yml logs -f",
-    "docker:dev:hotreload:down": "docker-compose -f docker-compose.dev.yml down",
+    "docker:dev:hotreload:down": "docker-compose -f docker-compose.dev.yml down -v",
     "docker:dev:hotreload:restart": "docker-compose -f docker-compose.dev.yml down && docker-compose -f docker-compose.dev.yml up -d",
     "docker:dev:hotreload:rebuild": "docker-compose -f docker-compose.dev.yml down && docker-compose -f docker-compose.dev.yml up -d --build",
     "docker:dev:hotreload:test": "docker-compose -f docker-compose.dev.yml exec app sh -c 'npx prisma migrate reset --force --skip-seed && npm test -- --runInBand'",

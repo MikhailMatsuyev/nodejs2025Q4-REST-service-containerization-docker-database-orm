@@ -1,266 +1,286 @@
-# Home Library Service
+# 🎵 Home Library Service
 
-REST API для управления музыкальной библиотекой (Users, Artists, Albums, Tracks, Favorites).
+REST API service for managing personal music library with authentication, authorization, and comprehensive logging.
 
-Стек: Node.js, NestJS, PostgreSQL, Prisma, Docker.
+## 📋 Features
 
----
+- ✅ **Authentication & Authorization** - JWT-based auth with access and refresh tokens
+- ✅ **Logging** - Custom logging service with file rotation
+- ✅ **Error Handling** - Global exception filter with standardized error responses
+- ✅ **Docker** - Full containerization with hot reload support
+- ✅ **Database** - PostgreSQL with Prisma ORM
+- ✅ **API Documentation** - Swagger/OpenAPI
+- ✅ **Testing** - E2E tests for authentication
 
-## 🚀 Быстрый старт
+## 🚀 Quick Start
 
-### 1. Клонировать репозиторий
+### Prerequisites
 
+- Docker & Docker Compose
+- Git
+
+### Installation
+
+1. **Clone repository**
 ```bash
 git clone https://github.com/MikhailMatsuyev/nodejs2025Q4-REST-service-containerization-docker-database-orm.git
 cd nodejs2025Q4-REST-service-containerization-docker-database-orm
 ```
 
-### 2. Создать .env файл
+2. **Switch to dev branch**
+```bash
+git checkout dev
+```
 
+3. **Create environment file**
 ```bash
 cp .env.example .env
 ```
 
-### 3. Запустить в Docker
-
+4. **Start application with hot reload**
 ```bash
-# Development режим (с hot reload)
-docker compose -f docker-compose.dev.yml up -d --build
-
-# Или Production режим
-docker compose up -d --build
+docker compose -f docker-compose.dev.yml up -d
 ```
 
-### 4. Проверить статус
-
+5. **Check application status**
 ```bash
 docker compose -f docker-compose.dev.yml ps
+docker compose -f docker-compose.dev.yml logs app --tail=50
 ```
 
----
+The application will be available at:
+- **API**: http://localhost:4000
+- **Swagger Documentation**: http://localhost:4000/doc
 
-## 🧪 Тестирование API
+## 🧪 Testing
 
-API доступен на `http://localhost:4000`
-
-### Users
-
+### Run authentication tests
 ```bash
-# Создать пользователя
-curl -X POST http://localhost:4000/user \
-  -H "Content-Type: application/json" \
-  -d '{"login":"john_doe","password":"password123"}'
-
-# Получить всех пользователей
-curl http://localhost:4000/user
-
-# Получить пользователя по ID
-curl http://localhost:4000/user/{id}
-
-# Обновить пароль
-curl -X PUT http://localhost:4000/user/{id} \
-  -H "Content-Type: application/json" \
-  -d '{"oldPassword":"password123","newPassword":"newpass456"}'
-
-# Удалить пользователя
-curl -X DELETE http://localhost:4000/user/{id}
+docker compose -f docker-compose.dev.yml exec app npm run test:auth
 ```
 
-### Artists
-
-```bash
-# Создать артиста
-curl -X POST http://localhost:4000/artist \
-  -H "Content-Type: application/json" \
-  -d '{"name":"The Beatles","grammy":true}'
-
-# Получить всех артистов
-curl http://localhost:4000/artist
-
-# Получить артиста по ID
-curl http://localhost:4000/artist/{id}
-
-# Обновить артиста
-curl -X PUT http://localhost:4000/artist/{id} \
-  -H "Content-Type: application/json" \
-  -d '{"name":"The Beatles","grammy":true}'
-
-# Удалить артиста
-curl -X DELETE http://localhost:4000/artist/{id}
+Expected output:
+```
+Test Suites: 5 passed, 5 total
+Tests:       27 passed, 27 total
 ```
 
-### Albums
-
+### Run linter
 ```bash
-# Создать альбом
-curl -X POST http://localhost:4000/album \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Abbey Road","year":1969,"artistId":"{artist_id}"}'
-
-# Получить все альбомы
-curl http://localhost:4000/album
-
-# Получить альбом по ID
-curl http://localhost:4000/album/{id}
-
-# Обновить альбом
-curl -X PUT http://localhost:4000/album/{id} \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Abbey Road","year":1969,"artistId":"{artist_id}"}'
-
-# Удалить альбом
-curl -X DELETE http://localhost:4000/album/{id}
+docker compose -f docker-compose.dev.yml exec app npm run lint
 ```
 
-### Tracks
-
+### Run all tests
 ```bash
-# Создать трек
-curl -X POST http://localhost:4000/track \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Come Together","duration":259,"artistId":"{artist_id}","albumId":"{album_id}"}'
-
-# Получить все треки
-curl http://localhost:4000/track
-
-# Получить трек по ID
-curl http://localhost:4000/track/{id}
-
-# Обновить трек
-curl -X PUT http://localhost:4000/track/{id} \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Come Together","duration":259,"artistId":"{artist_id}","albumId":"{album_id}"}'
-
-# Удалить трек
-curl -X DELETE http://localhost:4000/track/{id}
+docker compose -f docker-compose.dev.yml exec app npm test
 ```
 
-### Favorites
+## 📚 API Endpoints
 
-```bash
-# Получить все избранное
-curl http://localhost:4000/favs
+### Authentication
+- `POST /auth/signup` - Register new user
+- `POST /auth/login` - Login and get tokens
+- `POST /auth/refresh` - Refresh access token
 
-# Добавить трек в избранное
-curl -X POST http://localhost:4000/favs/track/{track_id}
+### Users (Protected)
+- `GET /user` - Get all users
+- `GET /user/:id` - Get user by ID
+- `POST /user` - Create user
+- `PUT /user/:id` - Update user
+- `DELETE /user/:id` - Delete user
 
-# Удалить трек из избранного
-curl -X DELETE http://localhost:4000/favs/track/{track_id}
+### Artists, Albums, Tracks, Favorites (Protected)
+Similar CRUD endpoints available for artists, albums, tracks, and favorites.
 
-# Добавить альбом в избранное
-curl -X POST http://localhost:4000/favs/album/{album_id}
+## 🛠 Technology Stack
 
-# Удалить альбом из избранного
-curl -X DELETE http://localhost:4000/favs/album/{album_id}
+- **Runtime**: Node.js 24.x
+- **Framework**: NestJS 10.x
+- **Database**: PostgreSQL 16
+- **ORM**: Prisma 6.x
+- **Authentication**: JWT (jsonwebtoken)
+- **Validation**: class-validator
+- **API Docs**: Swagger/OpenAPI
+- **Testing**: Jest
+- **Containerization**: Docker & Docker Compose
 
-# Добавить артиста в избранное
-curl -X POST http://localhost:4000/favs/artist/{artist_id}
+## 📂 Project Structure
 
-# Удалить артиста из избранного
-curl -X DELETE http://localhost:4000/favs/artist/{artist_id}
+```
+.
+├── src/
+│   ├── auth/              # Authentication module
+│   │   ├── guards/        # JWT guards
+│   │   ├── decorators/    # Public decorator
+│   │   └── dto/           # Data transfer objects
+│   ├── common/
+│   │   ├── logging/       # Logging service & interceptor
+│   │   └── filters/       # Global exception filter
+│   ├── user/              # User module
+│   ├── artist/            # Artist module
+│   ├── album/             # Album module
+│   ├── track/             # Track module
+│   ├── favorites/         # Favorites module
+│   └── prisma/            # Prisma service
+├── test/                  # E2E tests
+│   └── auth/              # Authentication tests
+├── logs/                  # Application logs (auto-created)
+├── prisma/                # Database schema
+├── docker-compose.dev.yml # Development Docker config
+└── .env                   # Environment variables
 ```
 
----
+## ⚙️ Environment Variables
 
-## 🔧 Полезные команды
+```env
+# Application
+NODE_ENV=development
+PORT=4000
 
+# Database
+DATABASE_URL=postgresql://postgres:postgres@postgres:5432/home_library
+
+# JWT
+JWT_SECRET=your-secret-key
+JWT_REFRESH_SECRET=your-refresh-secret-key
+JWT_ACCESS_EXPIRES_IN=1h
+JWT_REFRESH_EXPIRES_IN=7d
+
+# Logging
+LOG_LEVEL=VERBOSE
+LOG_MAX_FILE_SIZE_KB=100
+```
+
+## 🐳 Docker Commands
+
+### Start services
 ```bash
-# Посмотреть логи
-docker compose -f docker-compose.dev.yml logs -f app
+docker compose -f docker-compose.dev.yml up -d
+```
 
-# Остановить контейнеры
+### Stop services
+```bash
 docker compose -f docker-compose.dev.yml down
+```
 
-# Пересоздать с удалением данных
+### Stop and remove volumes (clean database)
+```bash
 docker compose -f docker-compose.dev.yml down -v
+```
 
-# Подключиться к базе данных
-docker compose -f docker-compose.dev.yml exec postgres psql -U postgres -d home_library
+### View logs
+```bash
+docker compose -f docker-compose.dev.yml logs -f app
+```
 
-# Применить миграции вручную
-docker compose -f docker-compose.dev.yml exec app npx prisma migrate deploy
+### Restart services
+```bash
+docker compose -f docker-compose.dev.yml restart
+```
 
-# Открыть Prisma Studio
+### Rebuild and restart
+```bash
+docker compose -f docker-compose.dev.yml down
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+## 📝 Logging
+
+Application uses custom logging service with:
+
+- **File rotation** - Logs rotate when reaching configured size (default: 100KB)
+- **Separate error logs** - Errors logged to separate file
+- **HTTP request/response logging** - All HTTP traffic logged
+- **Log levels** - Configurable via `LOG_LEVEL` env variable
+
+Logs are stored in `/app/logs/` directory inside container:
+- `app-{timestamp}.log` - Application logs
+- `error-{timestamp}.log` - Error logs
+
+View logs:
+```bash
+docker compose -f docker-compose.dev.yml exec app ls -lh /app/logs/
+docker compose -f docker-compose.dev.yml exec app cat /app/logs/app-*.log
+```
+
+## 🔒 Authentication Flow
+
+1. **Signup**: `POST /auth/signup` with `{login, password}`
+   - Password is hashed using bcrypt
+   - Returns user data (password excluded)
+
+2. **Login**: `POST /auth/login` with `{login, password}`
+   - Returns `{accessToken, refreshToken}`
+
+3. **Access Protected Routes**: Include JWT in headers
+   ```
+   Authorization: Bearer {accessToken}
+   ```
+
+4. **Refresh Token**: `POST /auth/refresh` with `{refreshToken}`
+   - Returns new `{accessToken, refreshToken}`
+
+## 🧹 Maintenance
+
+### Database migrations
+```bash
+docker compose -f docker-compose.dev.yml exec app npx prisma migrate dev
+```
+
+### Prisma Studio (Database GUI)
+```bash
 docker compose -f docker-compose.dev.yml exec app npx prisma studio
 ```
 
----
-
-## 📋 Требования
-
-- Docker >= 20.10
-- Docker Compose >= 2.0
-
----
-
-## 🎯 Пример полного workflow
-
+### Reset database
 ```bash
-# 1. Создать артиста
-ARTIST=$(curl -s -X POST http://localhost:4000/artist \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Pink Floyd","grammy":true}')
-ARTIST_ID=$(echo $ARTIST | grep -o '"id":"[^"]*"' | cut -d'"' -f4)
-
-# 2. Создать альбом
-ALBUM=$(curl -s -X POST http://localhost:4000/album \
-  -H "Content-Type: application/json" \
-  -d "{\"name\":\"The Wall\",\"year\":1979,\"artistId\":\"$ARTIST_ID\"}")
-ALBUM_ID=$(echo $ALBUM | grep -o '"id":"[^"]*"' | cut -d'"' -f4)
-
-# 3. Создать трек
-TRACK=$(curl -s -X POST http://localhost:4000/track \
-  -H "Content-Type: application/json" \
-  -d "{\"name\":\"Another Brick in the Wall\",\"duration\":238,\"artistId\":\"$ARTIST_ID\",\"albumId\":\"$ALBUM_ID\"}")
-TRACK_ID=$(echo $TRACK | grep -o '"id":"[^"]*"' | cut -d'"' -f4)
-
-# 4. Добавить в избранное
-curl -X POST http://localhost:4000/favs/artist/$ARTIST_ID
-curl -X POST http://localhost:4000/favs/album/$ALBUM_ID
-curl -X POST http://localhost:4000/favs/track/$TRACK_ID
-
-# 5. Получить избранное
-curl http://localhost:4000/favs
+docker compose -f docker-compose.dev.yml exec app npx prisma migrate reset
 ```
 
----
+## 🐛 Troubleshooting
 
-## 📖 Архитектура
+### Application not responding
+```bash
+# Check logs
+docker compose -f docker-compose.dev.yml logs app --tail=100
 
-```
-┌─────────────────────────────────┐
-│         Docker Compose          │
-│                                 │
-│  ┌──────────────────────────┐  │
-│  │   NestJS App             │  │
-│  │   Port: 4000             │  │
-│  │   - REST API             │  │
-│  │   - Prisma ORM           │  │
-│  └───────────┬──────────────┘  │
-│              │                  │
-│              ↓                  │
-│  ┌──────────────────────────┐  │
-│  │   PostgreSQL 16          │  │
-│  │   Port: 5432             │  │
-│  │   Database: home_library │  │
-│  └──────────────────────────┘  │
-│                                 │
-│   home-library-network          │
-└─────────────────────────────────┘
+# Restart services
+docker compose -f docker-compose.dev.yml restart
 ```
 
----
+### Port already in use
+```bash
+# Check what's using port 4000
+lsof -i :4000
 
-## 🗄️ Модели данных
+# Or change PORT in .env file
+```
 
-- **User** - пользователи системы (id, login, password, version)
-- **Artist** - музыкальные исполнители (id, name, grammy)
-- **Album** - музыкальные альбомы (id, name, year, artistId)
-- **Track** - музыкальные треки (id, name, duration, artistId, albumId)
-- **Favorites** - избранное (FavoriteArtist, FavoriteAlbum, FavoriteTrack)
+### Database connection issues
+```bash
+# Check PostgreSQL status
+docker compose -f docker-compose.dev.yml ps postgres
 
----
+# Check database logs
+docker compose -f docker-compose.dev.yml logs postgres
+```
 
-## 📝 Лицензия
+### Clean start
+```bash
+# Remove all containers and volumes
+docker compose -f docker-compose.dev.yml down -v
+
+# Remove Docker images (optional)
+docker rmi nodejs2025q4-rest-service-containerization-docker-database-orm-*
+
+# Start fresh
+docker compose -f docker-compose.dev.yml up -d --build
+```
+
+## 📄 License
 
 MIT
+
+## 👥 Author
+
+Mikhail Matsuyev
